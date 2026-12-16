@@ -21,11 +21,9 @@ BACKGROUND_DIR="$(pwd)/scripts/dmg-resources"
 BACKGROUND_FILE="$BACKGROUND_DIR/background.png"
 
 # Signing & Notarization (set via environment variables)
-TEAM_ID="${MOJI_TEAM_ID:-}"
-DEVELOPER_NAME="${MOJI_DEVELOPER_NAME:-}"
 SIGNING_IDENTITY=""
-if [ -n "$TEAM_ID" ] && [ -n "$DEVELOPER_NAME" ]; then
-    SIGNING_IDENTITY="Developer ID Application: $DEVELOPER_NAME ($TEAM_ID)"
+if [ -n "$(printenv MOJI_TEAM_ID)" ] && [ -n "$(printenv MOJI_DEVELOPER_NAME)" ]; then
+    SIGNING_IDENTITY="Developer ID Application: $(printenv MOJI_DEVELOPER_NAME) ($(printenv MOJI_TEAM_ID))"
 fi
 
 # DMG window settings
