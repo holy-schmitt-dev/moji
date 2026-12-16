@@ -103,11 +103,16 @@ struct MenuBarView: View {
     @AppStorage("maxEmojis") private var maxEmojis = MaxEmojis.one.rawValue
     @State private var launchAtLogin = LaunchAtLogin.app.isEnabled
     @StateObject private var history = HistoryManager.shared
+    @ObservedObject private var status = MojiStatus.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
             // Header
             headerView
+
+            // Model availability, progress and the last error
+            statusView
 
             ScrollView {
                 VStack(spacing: 20) {
@@ -158,6 +163,55 @@ struct MenuBarView: View {
         }
         .padding()
         .background(MojiTheme.subtleGradient)
+    }
+
+    // MARK: - Status
+
+    private var statusView: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            statusIcon
+                .accessibilityHidden(true)
+
+            Text(statusMessage)
+                .font(.rounded(size: 12, weight: .medium))
+                .foregroundColor(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .accessibilityElement(children: .combine)
+        .onAppear { status.refreshAvailability() }
+    }
+
+    private var statusMessage: String {
+        if status.isProcessing {
+            return "Adding emojis…"
+        }
+        if let failure = status.failure {
+            return failure.message
+        }
+        return status.availability.message
+    }
+
+    @ViewBuilder
+    private var statusIcon: some View {
+        if status.isProcessing {
+            if reduceMotion {
+                Image(systemName: "hourglass")
+                    .foregroundColor(.secondary)
+            } else {
+                ProgressView()
+                    .controlSize(.small)
+            }
+        } else if status.failure != nil || status.availability != .available {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundColor(.orange)
+        } else {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundColor(.green)
+        }
     }
 
     // MARK: - History Section

@@ -92,7 +92,8 @@ class LocalLLMClient {
 - Empty/whitespace text → System beep
 - Very long text → Truncated to 500 chars for LLM
 - Rapid invocations → Blocked while processing
-- LLM errors → Falls back to ✨ emoji
+- Model unavailable, model error, no emoji in the answer or Services timeout → Text unchanged, system beep, plain message in the menu status line (`MojiStatus`, cleared on the next success or after 8 s)
+- Only real emoji are kept from the model output (`EmojiText.isEmoji`); bare digits, `#` and `*` are dropped
 
 ### UI Styling (MenuBarView.swift)
 - SF Rounded font throughout

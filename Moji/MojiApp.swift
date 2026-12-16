@@ -9,12 +9,21 @@ import AppKit
 @main
 struct MojiApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @StateObject private var status = MojiStatus.shared
 
     var body: some Scene {
-        MenuBarExtra("Moji", systemImage: "face.smiling") {
+        MenuBarExtra("Moji", systemImage: menuBarSymbol) {
             MenuBarView()
         }
         .menuBarExtraStyle(.window)
+    }
+
+    /// The menu bar icon shows a run in progress and a failed run while the
+    /// menu is closed.
+    private var menuBarSymbol: String {
+        if status.isProcessing { return "hourglass" }
+        if status.failure != nil { return "exclamationmark.triangle" }
+        return "face.smiling"
     }
 }
 
