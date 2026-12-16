@@ -5,9 +5,9 @@ A macOS menu bar app that uses Apple's on-device AI to add emojis that fit your 
 Select any text, press `⌥M`, and Moji adds emojis that match it, all processed locally on your Mac.
 
 <p align="center">
-  <img src=".github/screenshot-light.png" width="45%" alt="Moji menu in light mode with recent conversions, emoji settings and how-to-use steps">
+  <img src=".github/screenshot-light.png" width="45%" alt="Moji menu in light mode: two sample emojis selected after the words meeting at 9, style and placement choices, and recent conversions">
   &nbsp;&nbsp;
-  <img src=".github/screenshot-dark.png" width="45%" alt="Moji menu in dark mode with recent conversions, emoji settings and how-to-use steps">
+  <img src=".github/screenshot-dark.png" width="45%" alt="Moji menu in dark mode: two sample emojis selected after the words meeting at 9, style and placement choices, and recent conversions">
 </p>
 
 <p align="center">
