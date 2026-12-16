@@ -6,6 +6,10 @@
 set -e
 
 APP_PATH="$1"
+# Use an absolute path: "defaults read" cannot find a relative one and fell back to 1.0.
+if [ -n "$APP_PATH" ] && [ -d "$APP_PATH" ]; then
+    APP_PATH="$(cd "$(dirname "$APP_PATH")" && pwd)/$(basename "$APP_PATH")"
+fi
 APP_NAME="Moji"
 DMG_NAME="Moji"
 VERSION=$(defaults read "$APP_PATH/Contents/Info" CFBundleShortVersionString 2>/dev/null || echo "1.0")
@@ -55,9 +59,6 @@ if [ ! -d "$APP_PATH" ]; then
     echo -e "${RED}Error: App not found at $APP_PATH${NC}"
     exit 1
 fi
-
-# Use an absolute path: "defaults read" cannot find a relative one and fell back to 1.0.
-APP_PATH="$(cd "$(dirname "$APP_PATH")" && pwd)/$(basename "$APP_PATH")"
 
 echo -e "${GREEN}✓${NC} Found app: $APP_PATH"
 echo -e "${GREEN}✓${NC} Version: $VERSION"
