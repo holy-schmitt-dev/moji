@@ -1,13 +1,13 @@
 # ✨ Moji
 
-A macOS menu bar app that uses Apple's on-device AI to add perfect emojis to your text.
+A macOS menu bar app that uses Apple's on-device AI to add emojis that fit your text.
 
-Select any text, press `⌥M`, and watch as contextually relevant emojis appear instantly—all processed locally on your Mac.
+Select any text, press `⌥M`, and Moji adds emojis that match it, all processed locally on your Mac.
 
 <p align="center">
-  <img src=".github/screenshot-light.png" width="45%" alt="Moji Light Mode">
+  <img src=".github/screenshot-light.png" width="45%" alt="Moji menu in light mode with recent conversions, emoji settings and how-to-use steps">
   &nbsp;&nbsp;
-  <img src=".github/screenshot-dark.png" width="45%" alt="Moji Dark Mode">
+  <img src=".github/screenshot-dark.png" width="45%" alt="Moji menu in dark mode with recent conversions, emoji settings and how-to-use steps">
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@ Select any text, press `⌥M`, and watch as contextually relevant emojis appear 
 
 ## Features
 
-- **On-Device AI** — Uses Apple's Foundation Models for fast, private emoji suggestions
+- **On-Device AI** — Uses Apple's Foundation Models for private emoji suggestions
 - **Global Hotkey** — Press `⌥M` (Option + M) from any app to mojify selected text
 - **Services Menu** — Right-click → Services → "Moji This" as an alternative
 - **Three Styles**
@@ -27,14 +27,14 @@ Select any text, press `⌥M`, and watch as contextually relevant emojis appear 
   - **Chaotic** — Weird and fun (meeting → 🦷)
 - **Smart Emoji Count** — Choose 1, 2, 3, or let AI decide with "Auto" mode
 - **Configurable** — Append, prepend, or replace your text with emojis
-- **History** — Quick access to recent emoji conversions
-- **Auto-Start** — Launches automatically on login
+- **History** — Click a recent conversion to copy its emojis; turn off "Save history" to stop saving them
+- **Launch at Login** — On by default; turn it off in Settings
 - **Privacy First** — Everything runs locally, no data leaves your Mac
 
 ## Requirements
 
-- macOS 26.0 (Tahoe) or later
-- Apple Silicon Mac (M1/M2/M3/M4)
+- macOS 26.2 (Tahoe) or later
+- Apple Silicon Mac with Apple Intelligence turned on
 
 ## Installation
 
@@ -43,12 +43,6 @@ Select any text, press `⌥M`, and watch as contextually relevant emojis appear 
 1. Download the latest `.dmg` from [Releases](https://github.com/holy-schmitt-dev/moji/releases)
 2. Open the `.dmg` and drag Moji to your Applications folder
 3. Launch Moji and grant Accessibility permissions when prompted (required for the `⌥M` hotkey)
-
-### Homebrew (coming soon)
-
-```bash
-brew install --cask moji
-```
 
 ## Usage
 
@@ -68,6 +62,8 @@ Click the menu bar icon to access settings:
 - **Max Emojis** — Choose 1, 2, 3, or Auto (AI picks the right amount)
 - **Style** — Choose Literal, Abstract, or Chaotic
 - **Insert Mode** — Append, Prepend, or Replace your text
+- **Launch at login** — Start Moji when you log in
+- **Save history** — Keep a list of recent conversions (on by default)
 
 ## Permissions
 
@@ -92,16 +88,15 @@ open Moji.xcodeproj
 # Build and run (⌘R)
 ```
 
-Requires Xcode 16+ with macOS 26 SDK.
+Requires Xcode with the macOS 26.2 SDK or later. Run the logic tests with `swift test`.
 
 ## Privacy
 
-Moji is designed with privacy in mind:
-
-- All AI processing happens **on-device** using Apple's Foundation Models
-- **No data is sent** to external servers
-- **No analytics or tracking**
-- Your text never leaves your Mac
+- **On-device only.** Moji sends the selected text (up to the first 500 characters) to Apple's on-device Foundation Models. Moji itself makes no network requests and has no analytics, tracking or crash reporting.
+- **Clipboard.** With the `⌥M` hotkey, Moji briefly copies and pastes through the clipboard to read and replace your selection, then puts your previous clipboard contents back. It keeps nothing from the clipboard.
+- **History.** When "Save history" is on (the default), each successful conversion saves the first 50 characters of the selected text, the emojis and the time. Moji keeps the 20 most recent entries and shows the latest 5 in the menu.
+- **Where it's stored.** History and your settings are kept in Moji's preferences (macOS user defaults) on your Mac. They aren't sent anywhere.
+- **Turning it off.** Switch off "Save history" in the menu to stop saving new entries. Entries already saved stay until you click **Clear** next to Recent, which deletes them all.
 
 ## License
 

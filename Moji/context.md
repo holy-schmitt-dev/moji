@@ -4,7 +4,8 @@
 **App Name:** Moji
 **Type:** macOS Menu Bar App + System Service
 **Purpose:** Analyzes selected text using on-device AI and inserts context-aware emojis.
-**Requirements:** macOS 26.0+ (Tahoe), Apple Silicon (M1/M2/M3/M4)
+**Requirements:** macOS 26.2+ (Tahoe, the project's deployment target), Apple Silicon with Apple Intelligence turned on
+**Version:** set by MARKETING_VERSION in the Xcode project; the menu footer reads it from the bundle
 
 ## Architecture
 
@@ -35,9 +36,10 @@
   - Abstract - Vibes and mood (love → 💫)
   - Chaotic - Weird and fun (meeting → 🦷)
 - **Insertion Mode:** Append, Prepend, or Replace
+- **Launch at login** and **Save history** switches
 
 ### Other Features
-- **History:** Recent emoji conversions with one-click copy
+- **History:** Recent emoji conversions with one-click copy. Each entry is the first 50 characters of the text, the emojis and the time; the newest 20 are kept in user defaults (`HistoryStore` in Core/History.swift), the menu shows 5. The "Save history" switch (on when unset) stops new entries; existing ones stay until Clear
 - **Launch at login:** Settings switch, on by default for a first launch, via SMAppService
 - **Privacy:** All AI processing happens on-device, no data sent externally
 
@@ -54,7 +56,7 @@ Moji/
 ├── TextProcessor.swift    # Hotkey text processing, clipboard handling
 ├── ServiceProvider.swift  # NSServices handler for right-click menu
 ├── HotkeyManager.swift    # Global ⌥M hotkey via Carbon API
-├── HistoryManager.swift   # Recent conversions storage
+├── HistoryManager.swift   # Publishes recent conversions; storage rules in Core/History.swift
 └── Info.plist             # LSUIElement, NSServices config
 ```
 
@@ -97,9 +99,10 @@ class LocalLLMClient {
 
 ### UI Styling (MenuBarView.swift)
 - SF Rounded font throughout
-- Custom PillToggle component (replaces segmented pickers)
-- Purple gradient theme (#7C3AED to violet)
+- Custom PillToggle component (replaces segmented pickers); each pill is a button labeled with its group and option, with the selected trait
+- Purple gradient theme: `accentGradient` (#804DE6 to #9966FF) for icons and large text, `fillGradient` (#7340D9 to #804DE6) behind white text so it passes WCAG AA
 - Card-based sections with subtle backgrounds
+- Animations are skipped when Reduce Motion is on; decorative icons are hidden from VoiceOver
 
 ## Permissions Required
 
@@ -123,8 +126,7 @@ On by default for a first launch via SMAppService. The "Launch at login" switch 
 - Applications folder shortcut
 
 ### Gatekeeper
-App is not notarized (requires $99/year Apple Developer account).
-Users must: Right-click → Open → Open to bypass warning.
+Releases are signed. Signing and notarizing happen outside this repo; no step here bypasses Gatekeeper.
 
 ## Repository
 - **GitHub:** https://github.com/holy-schmitt-dev/moji
