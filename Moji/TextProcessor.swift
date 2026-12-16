@@ -31,54 +31,23 @@ class TextProcessor {
             onProcessingStateChanged?(false)
         }
 
-        // Save current clipboard
-        let pasteboard = NSPasteboard.general
-        let savedContents = pasteboard.string(forType: .string)
+        // Copy the selection, add emojis, paste, then put the clipboard back
+        let session = ClipboardSession(
+            pasteboard: SystemPasteboard(),
+            keys: SystemKeyPoster(),
+            modifiers: SystemModifierState(),
+            clock: SystemPollClock()
+        )
 
-        // Clear clipboard first to detect if copy worked
-        pasteboard.clearContents()
+        let outcome = try? await session.run { selectedText in
+            // Truncate if too long (for LLM processing, but keep original for output)
+            let textToProcess = String(selectedText.prefix(self.maxTextLength))
+            return await self.fetchEmojisAndFormat(text: textToProcess, originalText: selectedText)
+        }
 
-        // Copy selected text (Cmd+C)
-        simulateKeystroke(keyCode: 8, modifiers: .maskCommand) // 8 = 'C'
-
-        // Small delay for clipboard to update
-        try? await Task.sleep(nanoseconds: 150_000_000) // 0.15 seconds
-
-        // Check if we got any text
-        guard let selectedText = pasteboard.string(forType: .string),
-              !selectedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            // Nothing selected or only whitespace - restore clipboard and play error sound
-            if let saved = savedContents {
-                pasteboard.clearContents()
-                pasteboard.setString(saved, forType: .string)
-            }
+        // Nothing selected, only whitespace, or processing failed
+        if outcome != .pasted {
             NSSound.beep()
-            return
-        }
-
-        // Truncate if too long (for LLM processing, but keep original for output)
-        let textToProcess: String
-        if selectedText.count > maxTextLength {
-            textToProcess = String(selectedText.prefix(maxTextLength))
-        } else {
-            textToProcess = selectedText
-        }
-
-        // Get emojis
-        let result = await fetchEmojisAndFormat(text: textToProcess, originalText: selectedText)
-
-        // Write result to clipboard
-        pasteboard.clearContents()
-        pasteboard.setString(result, forType: .string)
-
-        // Paste (Cmd+V)
-        simulateKeystroke(keyCode: 9, modifiers: .maskCommand) // 9 = 'V'
-
-        // Small delay then restore original clipboard
-        try? await Task.sleep(nanoseconds: 200_000_000) // 0.2 seconds
-        if let saved = savedContents {
-            pasteboard.clearContents()
-            pasteboard.setString(saved, forType: .string)
         }
     }
 
@@ -108,17 +77,5 @@ class TextProcessor {
             NSSound.beep()
             return "\(originalText) ✨"
         }
-    }
-
-    private func simulateKeystroke(keyCode: CGKeyCode, modifiers: CGEventFlags) {
-        let source = CGEventSource(stateID: .hidSystemState)
-
-        let keyDown = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true)
-        keyDown?.flags = modifiers
-        keyDown?.post(tap: .cghidEventTap)
-
-        let keyUp = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: false)
-        keyUp?.flags = modifiers
-        keyUp?.post(tap: .cghidEventTap)
     }
 }
