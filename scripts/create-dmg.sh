@@ -56,6 +56,9 @@ if [ ! -d "$APP_PATH" ]; then
     exit 1
 fi
 
+# Use an absolute path: "defaults read" cannot find a relative one and fell back to 1.0.
+APP_PATH="$(cd "$(dirname "$APP_PATH")" && pwd)/$(basename "$APP_PATH")"
+
 echo -e "${GREEN}✓${NC} Found app: $APP_PATH"
 echo -e "${GREEN}✓${NC} Version: $VERSION"
 
@@ -129,36 +132,10 @@ fi
 rm -rf "$MOUNT_DIR/.fseventsd" 2>/dev/null || true
 rm -rf "$MOUNT_DIR/.Trashes" 2>/dev/null || true
 
-# Apply Finder settings via AppleScript
-echo -e "${BLUE}→${NC} Applying Finder settings..."
-sleep 1
-
-osascript <<APPLESCRIPT
-tell application "Finder"
-    tell disk "$APP_NAME"
-        open
-        delay 1
-
-        set current view of container window to icon view
-        set toolbar visible of container window to false
-        set statusbar visible of container window to false
-        set the bounds of container window to {200, 200, $((200 + WINDOW_WIDTH)), $((200 + WINDOW_HEIGHT))}
-
-        set theViewOptions to the icon view options of container window
-        set arrangement of theViewOptions to not arranged
-        set icon size of theViewOptions to $ICON_SIZE
-        set background picture of theViewOptions to file ".background:background.png"
-
-        set position of item "Moji.app" of container window to {$APP_X, $APP_Y}
-        set position of item "Applications" of container window to {$APPS_X, $APPS_Y}
-        set position of item "How to open Moji.txt" of container window to {270, 300}
-
-        update without registering applications
-        delay 1
-        close
-    end tell
-end tell
-APPLESCRIPT
+# Window layout comes from a checked-in .DS_Store, so no Finder automation is needed.
+if [ -f "$BACKGROUND_DIR/DS_Store" ]; then
+    cp "$BACKGROUND_DIR/DS_Store" "$MOUNT_DIR/.DS_Store"
+fi
 
 # Hide background folder
 chflags hidden "$MOUNT_DIR/.background" 2>/dev/null || true
