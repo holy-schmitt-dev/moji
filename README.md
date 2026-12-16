@@ -11,7 +11,7 @@ Select any text, press `⌥M`, and Moji adds emojis that match it, all processed
 </p>
 
 <p align="center">
-  <a href="https://github.com/holy-schmitt-dev/moji/releases/latest/download/Moji-1.1.0.dmg">
+  <a href="https://github.com/holy-schmitt-dev/moji/releases/latest/download/Moji-1.2.0.dmg">
     <img src="https://img.shields.io/badge/Download-Moji%20for%20Mac-7C3AED?style=for-the-badge&logo=apple&logoColor=white" alt="Download Moji">
   </a>
 </p>
@@ -42,7 +42,11 @@ Select any text, press `⌥M`, and Moji adds emojis that match it, all processed
 
 1. Download the latest `.dmg` from [Releases](https://github.com/holy-schmitt-dev/moji/releases)
 2. Open the `.dmg` and drag Moji to your Applications folder
-3. Launch Moji and grant Accessibility permissions when prompted (required for the `⌥M` hotkey)
+3. Open Moji once. This download is signed with a Developer ID but not yet notarized, so macOS will say it can't verify the developer. Click **Done**.
+4. Open **System Settings**, then **Privacy & Security**, scroll down, and click **Open Anyway** next to the Moji message, then confirm. You only need to do this once. (Right-click → Open no longer skips this step on current macOS.)
+5. Grant Accessibility permissions when prompted (required for the `⌥M` hotkey)
+
+The `.dmg` also includes these steps in "How to open Moji.txt".
 
 ## Usage
 
