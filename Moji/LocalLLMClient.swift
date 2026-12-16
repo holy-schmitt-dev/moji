@@ -38,20 +38,7 @@ class LocalLLMClient {
         let response = try await session.respond(to: prompt)
 
         let result = response.content.trimmingCharacters(in: .whitespacesAndNewlines)
-        return truncateEmojis(result, max: maxEmojis)
-    }
-
-    private func truncateEmojis(_ text: String, max: Int) -> String {
-        var emojis: [Character] = []
-        for char in text {
-            if char.unicodeScalars.first?.properties.isEmoji == true {
-                emojis.append(char)
-                if emojis.count >= max {
-                    break
-                }
-            }
-        }
-        return String(emojis)
+        return EmojiText.truncate(result, max: maxEmojis)
     }
 
     private func buildPrompt(for text: String, style: EmojiStyle, maxEmojis: Int, isAuto: Bool) -> String {

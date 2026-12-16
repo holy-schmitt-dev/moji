@@ -38,7 +38,7 @@
 
 ### Other Features
 - **History:** Recent emoji conversions with one-click copy
-- **Auto-start:** Launches on login via SMAppService
+- **Launch at login:** Settings switch, on by default for a first launch, via SMAppService
 - **Privacy:** All AI processing happens on-device, no data sent externally
 
 ## File Structure
@@ -47,7 +47,9 @@
 Moji/
 ├── MojiApp.swift          # App entry, MenuBarExtra, AppDelegate
 ├── MenuBarView.swift      # Main UI with custom styling
-├── SettingsManager.swift  # UserDefaults persistence, enums
+├── SettingsManager.swift  # Standard-defaults wrapper over Core/Settings.swift
+├── LoginItem.swift        # SMAppService adapter for Core/LaunchAtLogin.swift
+├── Core/                  # Pure logic (SwiftPM target MojiCore, tests in Tests/MojiCoreTests)
 ├── LocalLLMClient.swift   # Apple Foundation Models integration
 ├── TextProcessor.swift    # Hotkey text processing, clipboard handling
 ├── ServiceProvider.swift  # NSServices handler for right-click menu
@@ -67,7 +69,7 @@ class LocalLLMClient {
     func fetchEmojis(for text: String) async throws -> String {
         let session = LanguageModelSession()
         let response = try await session.respond(to: prompt)
-        return truncateEmojis(response.content, max: maxEmojis)
+        return EmojiText.truncate(response.content, max: maxEmojis)
     }
 }
 ```
@@ -105,8 +107,7 @@ Required for global hotkey to simulate copy/paste keystrokes.
 - System Settings → Privacy & Security → Accessibility → Enable Moji
 
 ### Login Items
-Auto-enabled on first launch via SMAppService.
-- Can be disabled in System Settings → General → Login Items
+On by default for a first launch via SMAppService. The "Launch at login" switch in Settings turns it off or on; once off, Moji leaves it off.
 
 ## Distribution
 

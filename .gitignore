@@ -6,6 +6,10 @@ DerivedData/
 *.xcscmblueprint
 xcuserdata/
 
+# SwiftPM
+.build/
+.swiftpm/
+
 # macOS
 .DS_Store
 .AppleDouble

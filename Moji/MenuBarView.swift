@@ -101,6 +101,7 @@ struct MenuBarView: View {
     @AppStorage("emojiStyle") private var emojiStyle = EmojiStyle.literal.rawValue
     @AppStorage("insertionMode") private var insertionMode = InsertionMode.append.rawValue
     @AppStorage("maxEmojis") private var maxEmojis = MaxEmojis.one.rawValue
+    @State private var launchAtLogin = LaunchAtLogin.app.isEnabled
     @StateObject private var history = HistoryManager.shared
 
     var body: some View {
@@ -275,6 +276,24 @@ struct MenuBarView: View {
                     selection: $insertionMode
                 )
             }
+
+            // Launch at Login
+            Toggle(isOn: Binding(
+                get: { launchAtLogin },
+                set: { launchAtLogin = LaunchAtLogin.app.setEnabled($0) }
+            )) {
+                Label {
+                    Text("Launch at login")
+                        .font(.rounded(size: 13, weight: .medium))
+                } icon: {
+                    Image(systemName: "power.circle.fill")
+                        .font(.system(size: 12))
+                        .foregroundStyle(MojiTheme.accentGradient)
+                }
+                .foregroundColor(.secondary)
+            }
+            .toggleStyle(.switch)
+            .tint(MojiTheme.accent)
         }
         .padding(14)
         .background(
