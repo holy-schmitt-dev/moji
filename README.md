@@ -26,7 +26,7 @@ Select any text, press `⌥M`, and Moji adds emojis that match it, all processed
   - **Abstract** — Vibes and mood (love → 💫)
   - **Chaotic** — Weird and fun (meeting → 🦷)
 - **Smart Emoji Count** — Choose 1, 2, 3, or let AI decide with "Auto" mode
-- **Configurable** — Append, prepend, or replace your text with emojis
+- **Configurable** — Put emojis before or after your text, or replace it
 - **History** — Click a recent conversion to copy its emojis; turn off "Save history" to stop saving them
 - **Launch at Login** — On by default; turn it off in Settings
 - **Privacy First** — Everything runs locally, no data leaves your Mac
@@ -57,12 +57,17 @@ Select any text, press `⌥M`, and Moji adds emojis that match it, all processed
 
 ### Settings
 
-Click the menu bar icon to access settings:
+Click the menu bar icon. The selected emojis in the example are the control:
 
-- **Max Emojis** — Choose 1, 2, 3, or Auto (AI picks the right amount)
+- **How many** — Drag the right edge, or click a number, to choose 1, 2, 3 or Auto (the model picks 1 to 5)
+- **Where they go** — Drag the emojis up or down, or click **Before text**, **Replace text** or **After text**
 - **Style** — Choose Literal, Abstract, or Chaotic
-- **Insert Mode** — Append, Prepend, or Replace your text
-- **Launch at login** — Start Moji when you log in
+
+With the keyboard, press Tab until the example is outlined, then use the left and right arrows for how many and the up and down arrows for where.
+
+Click **Settings** at the bottom for the rest. Selected text means on:
+
+- **Start at login** — Start Moji when you log in
 - **Save history** — Keep a list of recent conversions (on by default)
 
 ## Permissions
@@ -73,7 +78,7 @@ Moji requires **Accessibility** access to use the global hotkey:
 2. Go to **Privacy & Security → Accessibility**
 3. Enable **Moji**
 
-The app will prompt you on first launch, or you can click "Open System Settings" in the app.
+The app will prompt you on first launch, or you can click "Open System Settings" in the app. To go without it, click "Use Services only".
 
 ## Building from Source
 
@@ -96,7 +101,7 @@ Requires Xcode with the macOS 26.2 SDK or later. Run the logic tests with `swift
 - **Clipboard.** With the `⌥M` hotkey, Moji briefly copies and pastes through the clipboard to read and replace your selection, then puts your previous clipboard contents back. It keeps nothing from the clipboard.
 - **History.** When "Save history" is on (the default), each successful conversion saves the first 50 characters of the selected text, the emojis and the time. Moji keeps the 20 most recent entries and shows the latest 5 in the menu.
 - **Where it's stored.** History and your settings are kept in Moji's preferences (macOS user defaults) on your Mac. They aren't sent anywhere.
-- **Turning it off.** Switch off "Save history" in the menu to stop saving new entries. Entries already saved stay until you click **Clear** next to Recent, which deletes them all.
+- **Turning it off.** Click **Settings**, then "Save history", to stop saving new entries. Entries already saved stay until you click **Clear** next to Recent, which deletes them all.
 
 ## License
 
@@ -114,7 +119,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## Credits
 
-Built with ❤️ using SwiftUI and Apple Foundation Models.
+Built with ❤️ using SwiftUI and Apple Foundation Models. Type is [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), bundled under the [SIL Open Font License](Moji/Fonts/OFL-BricolageGrotesque.txt).
 
 ---
 

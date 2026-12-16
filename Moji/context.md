@@ -5,7 +5,7 @@
 **Type:** macOS Menu Bar App + System Service
 **Purpose:** Analyzes selected text using on-device AI and inserts context-aware emojis.
 **Requirements:** macOS 26.2+ (Tahoe, the project's deployment target), Apple Silicon with Apple Intelligence turned on
-**Version:** set by MARKETING_VERSION in the Xcode project; the menu footer reads it from the bundle
+**Version:** set by MARKETING_VERSION in the Xcode project; the Settings screen reads it from the bundle
 
 ## Architecture
 
@@ -35,8 +35,8 @@
   - Literal - Direct visual matches (dog → 🐕)
   - Abstract - Vibes and mood (love → 💫)
   - Chaotic - Weird and fun (meeting → 🦷)
-- **Insertion Mode:** Append, Prepend, or Replace
-- **Launch at login** and **Save history** switches
+- **Insertion Mode:** Append, Prepend, or Replace (shown as After text, Before text, Replace text)
+- **Start at login** and **Save history** switches on the Settings screen
 
 ### Other Features
 - **History:** Recent emoji conversions with one-click copy. Each entry is the first 50 characters of the text, the emojis and the time; the newest 20 are kept in user defaults (`HistoryStore` in Core/History.swift), the menu shows 5. The "Save history" switch (on when unset) stops new entries; existing ones stay until Clear
@@ -48,7 +48,13 @@
 ```
 Moji/
 ├── MojiApp.swift          # App entry, MenuBarExtra, AppDelegate
-├── MenuBarView.swift      # Main UI with custom styling
+├── MenuBarView.swift      # The menu: picks the screen, header, recent list, footer
+├── MainScreen.swift       # Draggable emoji selection, style and place words
+├── SettingsScreen.swift   # Start at login and Save history as selectable text, help
+├── MessageScreen.swift    # First run, working, failures, model unavailable
+├── MojiLook.swift         # Type, selection plate, face, button and focus styles
+├── AppIcon.icon           # Layered app icon, light and dark
+├── Fonts/                 # Bricolage Grotesque and its license (SIL OFL)
 ├── SettingsManager.swift  # Standard-defaults wrapper over Core/Settings.swift
 ├── LoginItem.swift        # SMAppService adapter for Core/LaunchAtLogin.swift
 ├── Core/                  # Pure logic (SwiftPM target MojiCore, tests in Tests/MojiCoreTests)
@@ -94,15 +100,17 @@ class LocalLLMClient {
 - Empty/whitespace text → System beep
 - Very long text → Truncated to 500 chars for LLM
 - Rapid invocations → Blocked while processing
-- Model unavailable, model error, no emoji in the answer or Services timeout → Text unchanged, system beep, plain message in the menu status line (`MojiStatus`, cleared on the next success or after 8 s)
+- Model unavailable, model error, no emoji in the answer or Services timeout → Text unchanged, system beep, a message screen in the menu (`MojiStatus`, cleared on the next success or after 8 s)
 - Only real emoji are kept from the model output (`EmojiText.isEmoji`); bare digits, `#` and `*` are dropped
 
-### UI Styling (MenuBarView.swift)
-- SF Rounded font throughout
-- Custom PillToggle component (replaces segmented pickers); each pill is a button labeled with its group and option, with the selected trait
-- Purple gradient theme: `accentGradient` (#804DE6 to #9966FF) for icons and large text, `fillGradient` (#7340D9 to #804DE6) behind white text so it passes WCAG AA
-- Card-based sections with subtle backgrounds
-- Animations are skipped when Reduce Motion is on; decorative icons are hidden from VoiceOver
+### UI
+- One idea: the selection is the control. The right edge of the selected emojis sets how many; dragging them up or down sets before, replace or after. The math is in Core/SelectionDrag.swift
+- Every drag also works by click, by arrow keys (Tab to the example first) and with VoiceOver (adjust for how many, actions for where)
+- Which screen shows is decided in Core/PopoverScreen.swift: a run, then a failure, then model availability, then first run, then main
+- First run shows until Accessibility is on or the user picks "Use Services only" (`usesServicesOnly` in user defaults)
+- Colors are in Core/Palette.swift, with tests that text passes WCAG AA in light and dark. Type is Bricolage Grotesque
+- The example emojis are fixed samples, not model output
+- Animations are skipped when Reduce Motion is on. The menu is 380 by 720 points and scrolls on shorter screens
 
 ## Permissions Required
 
@@ -111,7 +119,7 @@ Required for global hotkey to simulate copy/paste keystrokes.
 - System Settings → Privacy & Security → Accessibility → Enable Moji
 
 ### Login Items
-On by default for a first launch via SMAppService. The "Launch at login" switch in Settings turns it off or on; once off, Moji leaves it off.
+On by default for a first launch via SMAppService. The "Start at login" switch in Settings turns it off or on; once off, Moji leaves it off.
 
 ## Distribution
 

@@ -12,18 +12,27 @@ struct MojiApp: App {
     @StateObject private var status = MojiStatus.shared
 
     var body: some Scene {
-        MenuBarExtra("Moji", systemImage: menuBarSymbol) {
+        MenuBarExtra {
             MenuBarView()
+        } label: {
+            Image(nsImage: MojiFace.menuBarImage(menuBarFace))
+                .accessibilityLabel(menuBarLabel)
         }
         .menuBarExtraStyle(.window)
     }
 
-    /// The menu bar icon shows a run in progress and a failed run while the
+    /// The menu bar face shows a run in progress and a failed run while the
     /// menu is closed.
-    private var menuBarSymbol: String {
-        if status.isProcessing { return "hourglass" }
-        if status.failure != nil { return "exclamationmark.triangle" }
-        return "face.smiling"
+    private var menuBarFace: PopoverMessage.Face {
+        if status.isProcessing { return .adding }
+        if status.failure != nil { return .flat }
+        return .ready
+    }
+
+    private var menuBarLabel: String {
+        if status.isProcessing { return "Moji, adding emojis" }
+        if let failure = status.failure { return "Moji. \(failure.message)" }
+        return "Moji"
     }
 }
 
