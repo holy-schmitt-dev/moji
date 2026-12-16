@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Create signed and notarized DMG for Moji
+# Create a Developer ID signed DMG for Moji
 # Usage: ./scripts/create-dmg.sh /path/to/Moji.app
 
 set -e
@@ -72,25 +72,29 @@ if [ -d "$MOUNT_DIR" ]; then
 fi
 
 # Check for signing certificate
-SHOULD_SIGN=false
 if [ -z "$SIGNING_IDENTITY" ]; then
     # Try to auto-detect signing identity
     SIGNING_IDENTITY=$(security find-identity -v -p codesigning | grep "Developer ID Application" | head -1 | sed 's/.*"\(.*\)".*/\1/')
 fi
 
-if [ -n "$SIGNING_IDENTITY" ] && security find-identity -v -p codesigning | grep -q "Developer ID Application"; then
-    SHOULD_SIGN=true
-    echo -e "${GREEN}✓${NC} Using signing identity: $SIGNING_IDENTITY"
-else
-    echo -e "${YELLOW}!${NC} No Developer ID certificate found - skipping signing"
+if [ -z "$SIGNING_IDENTITY" ] || ! security find-identity -v -p codesigning | grep -qF "$SIGNING_IDENTITY"; then
+    echo -e "${RED}Error: No Developer ID Application certificate found. Refusing to build an unsigned DMG.${NC}"
+    exit 1
 fi
+echo -e "${GREEN}✓${NC} Using signing identity: $SIGNING_IDENTITY"
 
-# Sign the app
-if [ "$SHOULD_SIGN" = true ]; then
-    echo -e "${BLUE}→${NC} Signing app..."
-    codesign --force --deep --options runtime --sign "$SIGNING_IDENTITY" "$APP_PATH"
-    echo -e "${GREEN}✓${NC} App signed"
+# Re-sign the app, keeping the entitlements it was built with (the project's
+# Moji/Moji.entitlements), with hardened runtime and a secure timestamp.
+echo -e "${BLUE}→${NC} Signing app..."
+ENTITLEMENTS_FILE=$(mktemp -t moji-entitlements).plist
+if codesign -d --entitlements - --xml "$APP_PATH" > "$ENTITLEMENTS_FILE" 2>/dev/null && [ -s "$ENTITLEMENTS_FILE" ]; then
+    codesign --force --deep --options runtime --timestamp --entitlements "$ENTITLEMENTS_FILE" --sign "$SIGNING_IDENTITY" "$APP_PATH"
+else
+    codesign --force --deep --options runtime --timestamp --sign "$SIGNING_IDENTITY" "$APP_PATH"
 fi
+rm -f "$ENTITLEMENTS_FILE"
+codesign --verify --deep --strict "$APP_PATH"
+echo -e "${GREEN}✓${NC} App signed"
 
 echo -e "${BLUE}→${NC} Creating DMG structure..."
 
@@ -98,6 +102,7 @@ echo -e "${BLUE}→${NC} Creating DMG structure..."
 TEMP_FOLDER=$(mktemp -d)
 cp -R "$APP_PATH" "$TEMP_FOLDER/"
 ln -s /Applications "$TEMP_FOLDER/Applications"
+cp "$BACKGROUND_DIR/How to open Moji.txt" "$TEMP_FOLDER/"
 
 # Create initial DMG
 hdiutil create -volname "$APP_NAME" \
@@ -146,6 +151,7 @@ tell application "Finder"
 
         set position of item "Moji.app" of container window to {$APP_X, $APP_Y}
         set position of item "Applications" of container window to {$APPS_X, $APPS_Y}
+        set position of item "How to open Moji.txt" of container window to {270, 300}
 
         update without registering applications
         delay 1
@@ -169,11 +175,10 @@ hdiutil convert "$TEMP_DMG_PATH" -format UDZO -o "$DMG_PATH"
 rm -f "$TEMP_DMG_PATH"
 
 # Sign DMG
-if [ "$SHOULD_SIGN" = true ]; then
-    echo -e "${BLUE}→${NC} Signing DMG..."
-    codesign --force --sign "$SIGNING_IDENTITY" "$DMG_PATH"
-    echo -e "${GREEN}✓${NC} DMG signed"
-fi
+echo -e "${BLUE}→${NC} Signing DMG..."
+codesign --force --timestamp --sign "$SIGNING_IDENTITY" "$DMG_PATH"
+codesign --verify --strict "$DMG_PATH"
+echo -e "${GREEN}✓${NC} DMG signed"
 
 echo ""
 echo -e "${GREEN}======================================${NC}"
@@ -181,7 +186,7 @@ echo -e "${GREEN}  DMG created: $DMG_PATH${NC}"
 echo -e "${GREEN}======================================${NC}"
 echo ""
 
-if [ "$SHOULD_SIGN" = true ]; then
+if [ "${MOJI_NOTARIZE:-no}" = "yes" ]; then
     echo "To notarize:"
     echo "  xcrun notarytool submit \"$DMG_PATH\" --keychain-profile \"moji-notary\" --wait"
     echo "  xcrun stapler staple \"$DMG_PATH\""
