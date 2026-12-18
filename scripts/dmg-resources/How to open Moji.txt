@@ -1,11 +1,8 @@
 How to open Moji
 
-This build is signed with a Developer ID but not yet notarized, so the first time you open it:
+This build is signed with a Developer ID and notarized by Apple.
 
 1. Drag Moji to Applications.
-2. Open it once. macOS will say it can't verify the developer, so click Done.
-3. Open System Settings, then Privacy & Security, scroll down, and click Open Anyway next to the Moji message, then confirm.
-
-You only need to do this once. (Right-click Open no longer skips this step on current macOS.)
+2. Open Moji. macOS opens it normally. If macOS asks you to confirm opening an app downloaded from the internet, click Open.
 
 Moji lives in the menu bar, not the Dock. It asks for Accessibility access so the Option+M hotkey can read and replace your selected text.
